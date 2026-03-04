@@ -1,0 +1,87 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  passwordHash String
+  role         String   @default("RESPONSIBLE")
+  clientId     String?
+  createdAt    DateTime @default(now())
+
+  client Client? @relation(fields: [clientId], references: [id])
+}
+
+model Client {
+  id        String   @id @default(cuid())
+  name      String
+  status    String   @default("SETUP")
+  createdAt DateTime @default(now())
+
+  users User[]
+  tools Tool[]
+}
+
+model Tool {
+  id          String   @id @default(cuid())
+  clientId    String
+  productName String
+  productUrl  String   @default("")
+  privacyUrl  String   @default("")
+  version     String   @default("")
+  scale1      Int?
+  scale2      Int?
+  scale3      Int?
+  scale4      Int?
+  scale5      Int?
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  client         Client          @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  analysisResult AnalysisResult?
+  uploadedFiles  UploadedFile[]
+}
+
+model AnalysisResult {
+  id          String   @id @default(cuid())
+  toolId      String   @unique
+  analysisId  String
+  weightedAvg Float?
+  riskLevel   String?
+  aiSummary          String?
+  productDescription String?
+  mitigation1       String?
+  mitigation2       String?
+  mitigation3       String?
+  mitigation4       String?
+  mitigation1Status    String   @default("OFFEN")
+  mitigation2Status    String   @default("OFFEN")
+  mitigation3Status    String   @default("OFFEN")
+  mitigation4Status    String   @default("OFFEN")
+  euAiActClassification String?
+  euAiActReasoning      String?
+  contactPerson     String   @default("")
+  status            String   @default("OFFEN")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tool Tool @relation(fields: [toolId], references: [id], onDelete: Cascade)
+}
+
+model UploadedFile {
+  id           String   @id @default(cuid())
+  toolId       String
+  originalName String
+  storedName   String
+  mimeType     String
+  size         Int
+  uploadedAt   DateTime @default(now())
+
+  tool Tool @relation(fields: [toolId], references: [id], onDelete: Cascade)
+}
